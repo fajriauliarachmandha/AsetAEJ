@@ -1,39 +1,39 @@
-# Aset AEJ: Sistem Manajemen Inventaris Barang
+# Aset AEJ: Inventory Management System
 
-Aplikasi inventaris barang untuk bagian General Affair.
+An asset inventory app for the General Affair department.
 
-## Fitur
+## Features
 
-- Daftar, tambah, dan edit barang beserta foto
-- Import barang baru dari Excel Finance
-- Pemegang barang dan kendaraan, PT dan PIC mesin, beserta riwayatnya
-- Riwayat servis
-- Stiker QR (PDF, 12 label per lembar) dan halaman scan tanpa login
-- Ekspor laporan PDF dan Excel
+- List, add, and edit assets, with photos
+- Import new assets from the Finance Excel file
+- Holders for office items and vehicles, holding company and PIC for machines, with history
+- Service history
+- QR stickers (PDF, 12 labels per sheet) and a public scan page
+- Export reports to PDF and Excel
 
-## Teknologi
+## Tech stack
 
-Laravel, React, Inertia, Tailwind CSS, dan shadcn/ui. Versi PHP dan paket mengikuti `composer.json` dan `package.json`.
+Laravel, React, Inertia, Tailwind CSS, and shadcn/ui. See `composer.json` and `package.json` for the PHP and package versions.
 
-## Peran
+## Roles
 
-| Peran       | Tugas utama                                                                |
-| ----------- | -------------------------------------------------------------------------- |
-| Admin (SPV) | Melihat data, menghapus barang dan servis, ekspor laporan, kelola pengguna |
-| Staf        | Tambah dan edit barang, catat servis, cetak stiker                         |
+| Role           | Main tasks                                                                 |
+| -------------- | -------------------------------------------------------------------------- |
+| Admin (SPV)    | View data, delete assets and service records, export reports, manage users |
+| Staff (`staf`) | Add and edit assets, record services, print stickers                       |
 
-Keduanya bisa import dari Finance dan melihat riwayat. Rencana SSO ada di `CATATAN-SSO.md`.
+Both roles can import from Finance and view the history. SSO notes are in `CATATAN-SSO.md` (written in Indonesian).
 
-## Menjalankan di komputer sendiri
+## Local setup
 
 ```bash
 composer install
 npm install
-copy .env.example .env
+copy .env.example .env   # macOS/Linux: cp .env.example .env
 php artisan key:generate
 ```
 
-Atur database di `.env`, lalu:
+Set up the database in `.env`, then run:
 
 ```bash
 php artisan migrate
@@ -41,27 +41,27 @@ php artisan storage:link
 composer run dev
 ```
 
-Buka `http://127.0.0.1:8000`.
+Open `http://127.0.0.1:8000`.
 
-## Publish ke server
+## Deployment
 
-Server yang dibutuhkan: PHP, Composer, dan database. Node.js hanya perlu di tempat menjalankan build. Domain harus mengarah ke folder **`public`**, bukan folder utama proyek.
+The server needs PHP, Composer, and a database. Node.js is only needed where you build the frontend. The domain must point to the **`public`** folder, not the project root.
 
-### 1. Build tampilan
+### 1. Build the frontend
 
 ```bash
 npm ci
 npm run build
 ```
 
-Kalau server tidak punya Node.js, build di komputer sendiri lalu unggah folder `public/build`. Pastikan file `public/hot` tidak ikut terunggah.
+If the server has no Node.js, build on your computer and upload the `public/build` folder. Do not upload the `public/hot` file.
 
-### 2. Atur `.env` di server
+### 2. Configure `.env` on the server
 
 ```ini
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://alamat-aplikasi
+APP_URL=https://your-app-address
 DB_CONNECTION=...
 DB_HOST=...
 DB_DATABASE=...
@@ -69,9 +69,9 @@ DB_USERNAME=...
 DB_PASSWORD=...
 ```
 
-Jangan unggah `.env` dari komputer sendiri, dan jangan masukkan `.env` ke Git.
+Do not upload your local `.env`, and never commit `.env` to Git.
 
-### 3. Pasang
+### 3. Install
 
 ```bash
 composer install --no-dev --optimize-autoloader
@@ -81,16 +81,16 @@ php artisan storage:link
 php artisan optimize
 ```
 
-- `key:generate` hanya dijalankan **sekali**, saat pemasangan pertama.
-- Jangan pernah menjalankan `migrate:fresh` di server, karena semua data akan terhapus.
-- Folder `storage` dan `bootstrap/cache` harus bisa ditulis oleh server.
+- Run `key:generate` **only once**, on the first installation.
+- Never run `migrate:fresh` on the server. It deletes all data.
+- The `storage` and `bootstrap/cache` folders must be writable by the server.
 
-### 4. Pindahkan data
+### 4. Move the data
 
-- Salin isi database (export lalu import).
-- Salin folder `storage/app/public/aset` (foto barang).
+- Export the local database and import it on the server.
+- Copy the `storage/app/public/aset` folder (asset photos).
 
-### 5. Akun admin (hanya kalau database masih kosong)
+### 5. Create an admin account (only if the database is empty)
 
 ```bash
 php artisan tinker
@@ -98,17 +98,17 @@ php artisan tinker
 
 ```php
 App\Models\User::create([
-    'name' => 'Nama Admin',
-    'email' => 'admin@contoh.com',
-    'password' => 'ganti-dengan-sandi-kuat',
+    'name' => 'Admin Name',
+    'email' => 'admin@example.com',
+    'password' => 'use-a-strong-password',
     'role' => 'admin',
     'jabatan' => 'SPV General Affair',
 ]);
 ```
 
-## Memperbarui aplikasi
+## Updating the app
 
-Backup database dulu, unggah kode terbaru, lalu:
+Back up the database first, upload the latest code, then run:
 
 ```bash
 composer install --no-dev --optimize-autoloader
@@ -118,10 +118,10 @@ php artisan migrate --force
 php artisan optimize
 ```
 
-## Sebelum dipakai
+## Before going live
 
-- [ ] Ganti semua sandi bawaan atau akun contoh
-- [ ] Hapus perintah `ImporAsetAwal` dan `database/data/aset-awal.json` setelah data dipindahkan
-- [ ] Cetak stiker **dari alamat server**, karena isi QR mengikuti alamat yang sedang dibuka
-- [ ] Scan satu stiker dari HP
-- [ ] Jadwalkan backup database dan folder foto
+- [ ] Change all default passwords and remove sample accounts
+- [ ] Remove the `ImporAsetAwal` command and `database/data/aset-awal.json` after the data has been moved
+- [ ] Print stickers **from the server address**, because the QR code uses the address you have open
+- [ ] Scan one sticker with a phone
+- [ ] Schedule backups for the database and the photo folder
