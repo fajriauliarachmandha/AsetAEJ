@@ -140,14 +140,74 @@
 }
 
 /* Cetak stiker: layar tidak menampilkan #print-root, printer hanya mencetak #print-root */
+/* ===== Cetak stiker di lembar label nama (3 kolom x 4 baris) ===== */
+
+:root {
+    --lembar-lebar: 20cm;
+    --lembar-tinggi: 13.8cm;
+    --label-lebar: 6.3cm;
+    --label-tinggi: 3.1cm;
+    --label-jarak: 0.2cm;
+
+    /* jarak dari tepi kertas ke label pertama (sisa lebar dan tinggi dibagi rata) */
+    --lembar-kiri: 0.35cm;
+    --lembar-atas: 0.4cm;
+
+    /* kalibrasi: nilai positif menggeser cetakan ke kanan / ke bawah */
+    --geser-x: 0cm;
+    --geser-y: 0cm;
+}
+
+/* Satu lembar label: kotak 3 kolom x 4 baris */
+.lembar {
+    width: var(--lembar-lebar);
+    /* dikurangi 1 mm supaya browser tidak membuat halaman kosong tambahan */
+    height: var(--lembar-tinggi);
+    padding-top: calc(var(--lembar-atas) + var(--geser-y));
+    padding-left: calc(var(--lembar-kiri) + var(--geser-x));
+    display: grid;
+    grid-template-columns: repeat(3, var(--label-lebar));
+    grid-template-rows: repeat(4, var(--label-tinggi));
+    gap: var(--label-jarak);
+    align-content: start;
+    justify-content: start;
+    overflow: hidden;
+}
+
+/* Satu label: stiker diletakkan di tengahnya */
+.slot-label {
+    width: var(--label-lebar);
+    height: var(--label-tinggi);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Hanya untuk preview di layar, tidak ikut tercetak */
+.lembar-preview {
+    background: #fdf6d8;
+}
+
+.slot-preview {
+    background: #ffffff;
+    border-radius: 2mm;
+}
+
+.slot-preview:empty {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.18);
+}
+
+/* Layar tidak menampilkan #print-root, printer hanya mencetak #print-root */
 #print-root {
     display: none;
 }
 
 @media print {
-    @page {
-        size: 5cm 2cm;
-        margin: 0;
+    html,
+    body {
+        background: #ffffff !important;
     }
 
     body > *:not(#print-root) {
@@ -158,11 +218,14 @@
         display: block;
     }
 
-    #print-root .sticker {
+    /* satu halaman cetak = satu lembar label */
+    #print-root .halaman-cetak {
+        position: relative;
+        overflow: hidden;
         break-after: page;
     }
 
-    #print-root .sticker:last-child {
+    #print-root .halaman-cetak:last-child {
         break-after: auto;
     }
 }
@@ -281,4 +344,256 @@ body {
     background-color: rgba(0, 0, 0, 0.28);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
+}
+
+/* ===== Modal dan notifikasi gaya Quest Visor (Apple HIG) ===== */
+
+:root {
+    --sys-label: #1d1d1f;
+    --sys-label-secondary: rgba(60, 60, 67, 0.66);
+    --sys-label-tertiary: rgba(60, 60, 67, 0.42);
+    --sys-fill: rgba(120, 120, 128, 0.12);
+
+    --sys-blue: #007aff;
+    --sys-green: #34c759;
+    --sys-red: #ff3b30;
+    --sys-orange: #ff9500;
+
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-bg-thick: rgba(255, 255, 255, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-shadow:
+        0 12px 36px -10px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.05);
+    --glass-specular:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+/* Kaca: dipakai modal dan toast */
+.apple-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 0.5px solid var(--glass-border);
+    box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+.apple-glass-thick {
+    background: var(--glass-bg-thick);
+    backdrop-filter: blur(36px) saturate(200%);
+    -webkit-backdrop-filter: blur(36px) saturate(200%);
+    border: 0.5px solid var(--glass-border);
+    box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+.apple-label-secondary {
+    color: var(--sys-label-secondary);
+}
+
+.apple-label-tertiary {
+    color: var(--sys-label-tertiary);
+}
+
+/* Animasi wajah visor dan kemunculan modal / toast */
+@keyframes a-happy-bounce {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    35% {
+        transform: translateY(-2.5px) scale(1.045);
+    }
+    70% {
+        transform: translateY(0.8px) scale(0.985);
+    }
+}
+@keyframes a-error-shake {
+    0%,
+    100% {
+        transform: translateX(0) rotate(0deg);
+    }
+    18% {
+        transform: translateX(-3.2px) rotate(-2deg);
+    }
+    38% {
+        transform: translateX(3.2px) rotate(2deg);
+    }
+    58% {
+        transform: translateX(-2px) rotate(-1deg);
+    }
+    78% {
+        transform: translateX(2px) rotate(1deg);
+    }
+}
+@keyframes a-warn-tilt {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    30% {
+        transform: rotate(-3.5deg);
+    }
+    70% {
+        transform: rotate(2.5deg);
+    }
+}
+@keyframes a-pop-click {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(0.88, 1.12);
+    }
+    70% {
+        transform: scale(1.1, 0.92);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+@keyframes a-sheet-in {
+    0% {
+        opacity: 0;
+        transform: scale(0.91) translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+@keyframes a-banner-in {
+    0% {
+        opacity: 0;
+        transform: scale(0.93) translateY(-16px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+@keyframes a-progress {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+.a-anim-success {
+    animation: a-happy-bounce 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.a-anim-error {
+    animation: a-error-shake 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+.a-anim-warning {
+    animation: a-warn-tilt 3s ease-in-out infinite;
+}
+.a-anim-pop {
+    animation: a-pop-click 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) 1 !important;
+}
+.a-sheet-enter {
+    animation: a-sheet-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.a-banner-enter {
+    animation: a-banner-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Kedipan mata visor */
+.a-eye-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.085s ease-in-out;
+}
+.a-visor-blinking .a-eye-blink {
+    transform: scaleY(0.08);
+}
+.a-visor-squash .a-eye-blink {
+    transform: scaleY(0.76) scaleX(1.08);
+}
+
+/* Garis waktu di dasar toast (dipakai di langkah toast) */
+.a-progress-bar {
+    transform-origin: left center;
+    animation-name: a-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+.a-progress-paused {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .a-anim-success,
+    .a-anim-error,
+    .a-anim-warning {
+        animation: none !important;
+    }
+}
+
+/* ===== Bottom drawer ===== */
+@keyframes a-drawer-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+@keyframes a-drawer-out {
+    to {
+        transform: translateY(100%);
+    }
+}
+@keyframes a-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes a-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.a-drawer-enter {
+    animation: a-drawer-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.a-drawer-exit {
+    animation: a-drawer-out 0.22s ease-in forwards;
+}
+.a-fade-in {
+    animation: a-fade-in 0.25s ease-out;
+}
+.a-fade-out {
+    animation: a-fade-out 0.22s ease-in forwards;
+}
+
+/* Di layar lebar (>= 768px) drawer berubah jadi modal di tengah */
+@keyframes a-modal-in {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+    }
+}
+@keyframes a-modal-out {
+    to {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+@media (min-width: 768px) {
+    .a-drawer-enter {
+        animation: a-modal-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .a-drawer-exit {
+        animation: a-modal-out 0.2s ease-in forwards;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .a-drawer-enter,
+    .a-drawer-exit,
+    .a-fade-in,
+    .a-fade-out {
+        animation-duration: 0.01ms;
+    }
 }

@@ -136,6 +136,33 @@ export function buatPdf(assets, lingkup) {
         });
     }
 
+    // 4. Pemegang inventaris kantor dan mesin
+    const dipegang = assets.filter(
+        (a) =>
+            (["INVENTARIS KANTOR", "KENDARAAN"].includes(a.kategori) &&
+                a.pemegang) ||
+            (a.kategori === "MESIN" && (a.pt_pemegang || a.pic)),
+    );
+
+    if (dipegang.length > 0) {
+        // kalau bagian 3 kosong, lanjut di bawah tulisannya
+        const bawah = rusak.length === 0 ? y + 5 : doc.lastAutoTable.finalY;
+        y = judulBagian(doc, "4. Pemegang Barang", bawah + 10);
+
+        autoTable(doc, {
+            startY: y,
+            head: [["Kode Aset", "Nama Barang", "Pemegang / PT", "PIC"]],
+            body: dipegang.map((a) => [
+                a.kode_aset,
+                a.nama_barang,
+                (a.kategori === "MESIN" ? a.pt_pemegang : a.pemegang) || "-",
+                (a.kategori === "MESIN" && a.pic) || "-",
+            ]),
+            theme: "grid",
+            headStyles: { fillColor: WARNA_HEADER },
+        });
+    }
+
     // Nomor halaman di setiap halaman
     const totalHalaman = doc.getNumberOfPages();
 

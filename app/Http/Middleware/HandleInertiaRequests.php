@@ -38,7 +38,11 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->session()->get('user'),
+                // hanya field yang aman, kata sandi tidak ikut dikirim ke browser
+                'user' => $request->user()?->only(['name', 'email', 'role', 'jabatan']),
+            ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
             ],
         ];
     }

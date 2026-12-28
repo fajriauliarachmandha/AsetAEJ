@@ -11,13 +11,14 @@ import ConditionBadge from "@/components/ConditionBadge";
 import StatusBadge from "@/components/StatusBadge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Trash2 } from "lucide-react";
 import AssetList from "@/components/AssetList";
 
 export default function AssetTable({
     assets,
     basePath,
     onEdit,
+    onDelete,
     selectedIds = [],
     onToggle,
     onToggleAll,
@@ -125,6 +126,17 @@ export default function AssetTable({
                                             Detail
                                             <ChevronRight className="size-4" />
                                         </Link>
+                                        {onDelete && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`Hapus ${asset.nama_barang}`}
+                                                className="text-[#d70015] hover:bg-[#ff3b30]/10 hover:text-[#d70015]"
+                                                onClick={() => onDelete(asset)}
+                                            >
+                                                <Trash2 className="size-4" />
+                                            </Button>
+                                        )}
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -136,6 +148,7 @@ export default function AssetTable({
                 assets={assets}
                 basePath={basePath}
                 onEdit={onEdit}
+                onDelete={onDelete}
                 selectedIds={selectedIds}
                 onToggle={onToggle}
                 onToggleAll={onToggleAll}

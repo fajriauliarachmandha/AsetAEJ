@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Support\DummyData;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,7 +10,7 @@ class EnsureRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        $user = $request->session()->get('user');
+        $user = $request->user();
 
         // belum login
         if (! $user) {
@@ -19,8 +18,8 @@ class EnsureRole
         }
 
         // salah halaman: arahkan ke halaman milik rolenya
-        if ($user['role'] !== $role) {
-            return redirect(DummyData::homeFor($user['role']));
+        if ($user->role !== $role) {
+            return redirect($user->homePath());
         }
 
         return $next($request);

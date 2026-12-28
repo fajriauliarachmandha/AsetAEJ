@@ -2,6 +2,7 @@ import { usePage } from "@inertiajs/react";
 import Sidebar, { menus } from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
 import BottomTabs from "@/components/BottomTabs";
+import Toaster from "@/components/Toaster";
 
 export default function AppLayout({ children }) {
     const role = usePage().props.auth.user.role;
@@ -24,6 +25,7 @@ export default function AppLayout({ children }) {
             </div>
 
             <BottomTabs role={role} />
+            <Toaster />
         </div>
     );
 }

@@ -76,7 +76,7 @@ function ExportBody({ assets, rooms, onExported, onCancel }) {
             <div className="space-y-1 rounded-md border bg-muted/50 p-3 text-sm">
                 <p className="font-medium">
                     {format === FORMAT_PDF
-                        ? "Isi laporan (.pdf): ringkasan, rekap per lokasi, daftar barang perlu penanganan"
+                        ? "Isi laporan (.pdf): ringkasan, rekap per lokasi, daftar barang perlu penanganan, pemegang barang"
                         : "Isi file (.xlsx): sheet Ringkasan, Daftar Aset, dan Perlu Penanganan"}
                 </p>
                 <ul className="list-inside list-disc text-muted-foreground">

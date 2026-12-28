@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Plus, Printer } from "lucide-react";
+import { useEffect, useState } from "react";
 import AppLayout from "@/Layouts/AppLayout";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/PageHeader";
@@ -11,18 +10,20 @@ import StickerDialog from "@/components/StickerDialog";
 import usePagination from "@/lib/usePagination";
 import Pagination from "@/components/Pagination";
 import SelectionBar from "@/components/SelectionBar";
-
-// huruf di kode aset sesuai kategori, contoh AEJ/V0001
-const kodePrefix = {
-    "INVENTARIS KANTOR": "V",
-    MESIN: "M",
-    PERALATAN: "A",
-    BANGUNAN: "B",
-    KENDARAAN: "K",
-};
+import { Plus, Printer, Upload } from "lucide-react";
+import ImportDialog from "@/components/ImportDialog";
+import { router } from "@inertiajs/react";
 
 export default function Index({ assets: dataAwal, rooms, categories }) {
     const [assets, setAssets] = useState(dataAwal);
+
+    // Setelah import, server mengirim daftar baru. Daftar di layar ikut diperbarui.
+    useEffect(() => {
+        setAssets(dataAwal);
+    }, [dataAwal]);
+
+    const [errors, setErrors] = useState({});
+    const [menyimpan, setMenyimpan] = useState(false);
 
     const [search, setSearch] = useState("");
     const [perHalaman, setPerHalaman] = useState(10);
@@ -33,8 +34,12 @@ export default function Index({ assets: dataAwal, rooms, categories }) {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editing, setEditing] = useState(null);
 
-    const [selectedIds, setSelectedIds] = useState([]); // BARU
-    const [stickerOpen, setStickerOpen] = useState(false); // BARU
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [stickerOpen, setStickerOpen] = useState(false);
+
+    const [importOpen, setImportOpen] = useState(false);
+    const [mengimpor, setMengimpor] = useState(false);
+    const [galatImport, setGalatImport] = useState("");
 
     const belumLengkap = assets.filter(
         (a) => a.status_kelengkapan === "Belum Dilengkapi",
@@ -88,37 +93,52 @@ export default function Index({ assets: dataAwal, rooms, categories }) {
 
     function openCreate() {
         setEditing(null);
+        setErrors({});
         setDialogOpen(true);
     }
 
     function openEdit(asset) {
         setEditing(asset);
+        setErrors({});
         setDialogOpen(true);
     }
 
+    function handleImport(barangBaru) {
+        router.post(
+            "/staf/assets/import",
+            { barang: barangBaru },
+            {
+                preserveScroll: true,
+                onStart: () => {
+                    setMengimpor(true);
+                    setGalatImport("");
+                },
+                onFinish: () => setMengimpor(false),
+                onError: (galat) => setGalatImport(Object.values(galat)[0]),
+                onSuccess: () => {
+                    setTab("Belum Dilengkapi");
+                    setImportOpen(false);
+                },
+            },
+        );
+    }
+
     function handleSave(data) {
+        const opsi = {
+            preserveScroll: true,
+            onStart: () => setMenyimpan(true),
+            onFinish: () => setMenyimpan(false),
+            onError: (galat) => setErrors(galat),
+            onSuccess: () => {
+                setDialogOpen(false);
+            },
+        };
+
         if (editing) {
-            setAssets(
-                assets.map((a) =>
-                    a.kode_aset === editing.kode_aset ? { ...a, ...data } : a,
-                ),
-            );
+            router.put(`/staf/assets/${editing.kode_aset}`, data, opsi);
         } else {
-            const prefix = kodePrefix[data.kategori];
-
-            // cari nomor terbesar di kategori itu, lalu tambah 1
-            const nomorTerbesar = Math.max(
-                0,
-                ...assets
-                    .filter((a) => a.kode_aset.startsWith(`AEJ/${prefix}`))
-                    .map((a) => Number(a.kode_aset.slice(-4))),
-            );
-            const kode_aset = `AEJ/${prefix}${String(nomorTerbesar + 1).padStart(4, "0")}`;
-
-            setAssets([{ ...data, kode_aset, riwayat_servis: [] }, ...assets]);
+            router.post("/staf/assets", data, opsi);
         }
-
-        setDialogOpen(false);
     }
 
     return (
@@ -127,10 +147,24 @@ export default function Index({ assets: dataAwal, rooms, categories }) {
                 title="Inventaris Barang"
                 description="Lengkapi data barang dan cetak stiker QR"
             >
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        variant="outline"
+                        onClick={() => setImportOpen(true)}
+                    >
+                        <Upload className="h-4 w-4" />
+                        <span>
+                            Import
+                            <span className="hidden sm:inline">
+                                {" "}
+                                dari Finance
+                            </span>
+                        </span>
+                    </Button>
                     {/* tombol cetak stiker */}
                     <Button
                         variant="outline"
+                        className="hidden md:inline-flex"
                         disabled={selectedIds.length === 0}
                         onClick={() => setStickerOpen(true)}
                     >
@@ -191,6 +225,8 @@ export default function Index({ assets: dataAwal, rooms, categories }) {
                 rooms={rooms}
                 categories={categories}
                 onSave={handleSave}
+                errors={errors}
+                processing={menyimpan}
             />
 
             <StickerDialog
@@ -198,6 +234,16 @@ export default function Index({ assets: dataAwal, rooms, categories }) {
                 onOpenChange={setStickerOpen}
                 assets={selectedAssets}
             />
+
+            <ImportDialog
+                open={importOpen}
+                onOpenChange={setImportOpen}
+                existingCodes={assets.map((a) => a.kode_aset)}
+                onImport={handleImport}
+                processing={mengimpor}
+                serverError={galatImport}
+            />
+
             <SelectionBar
                 jumlah={selectedIds.length}
                 onPrint={() => setStickerOpen(true)}

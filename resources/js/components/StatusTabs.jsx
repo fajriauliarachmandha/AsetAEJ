@@ -5,7 +5,7 @@ export default function StatusTabs({ assets, tab, setTab }) {
         { value: "semua", label: "Semua", count: assets.length },
         {
             value: "Belum Dilengkapi",
-            label: "Belum Lengkap",
+            label: "Parsial",
             count: assets.filter(
                 (a) => a.status_kelengkapan === "Belum Dilengkapi",
             ).length,

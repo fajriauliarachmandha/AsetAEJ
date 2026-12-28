@@ -4,7 +4,7 @@ export default function GuestLayout({ children }) {
             <header className="material sticky top-0 z-30 flex h-12 items-center justify-center gap-2 border-b">
                 <img src="/images/logo-aej.png" alt="" className="h-6 w-auto" />
                 <p className="text-[17px] font-semibold tracking-[-0.01em]">
-                    Inventaris GA
+                    Aset AEJ
                 </p>
             </header>
 

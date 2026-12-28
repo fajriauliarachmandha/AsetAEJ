@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -32,7 +33,13 @@ const statusLabel = {
     "tidak valid": "Tidak valid",
 };
 
-function ImportBody({ existingCodes, onImport, onCancel }) {
+function ImportBody({
+    existingCodes,
+    onImport,
+    onCancel,
+    processing,
+    serverError,
+}) {
     const [rows, setRows] = useState([]);
     const [error, setError] = useState("");
 
@@ -64,9 +71,29 @@ function ImportBody({ existingCodes, onImport, onCancel }) {
 
     return (
         <div className="min-w-0 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+                <p className="text-[13px] text-muted-foreground">
+                    Gunakan file sesuai format template.
+                </p>
+                <a
+                    href="/templates/Template-Import-Finance.xlsx"
+                    download
+                    className={buttonVariants({
+                        variant: "ghost",
+                        size: "sm",
+                        className: "text-primary",
+                    })}
+                >
+                    <Download className="size-4" />
+                    Unduh template
+                </a>
+            </div>
             <Input type="file" accept=".xlsx" onChange={handleFile} />
 
             {error && <p className="text-sm text-red-600">{error}</p>}
+            {serverError && (
+                <p className="text-sm text-red-600">{serverError}</p>
+            )}
 
             {rows.length > 0 && (
                 <>
@@ -124,10 +151,12 @@ function ImportBody({ existingCodes, onImport, onCancel }) {
                     Batal
                 </Button>
                 <Button
-                    disabled={baru.length === 0}
+                    disabled={baru.length === 0 || processing}
                     onClick={() => onImport(baru.map((r) => r.asset))}
                 >
-                    Impor {baru.length} Barang
+                    {processing
+                        ? "Mengimpor..."
+                        : `Impor ${baru.length} Barang`}
                 </Button>
             </DialogFooter>
         </div>
@@ -139,6 +168,8 @@ export default function ImportDialog({
     onOpenChange,
     existingCodes,
     onImport,
+    processing = false,
+    serverError = "",
 }) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -155,6 +186,8 @@ export default function ImportDialog({
                     existingCodes={existingCodes}
                     onImport={onImport}
                     onCancel={() => onOpenChange(false)}
+                    processing={processing}
+                    serverError={serverError}
                 />
             </DialogContent>
         </Dialog>

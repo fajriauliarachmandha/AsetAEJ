@@ -10,7 +10,7 @@ export default function SelectionBar({ jumlah, onPrint, onClear }) {
         <div
             aria-hidden={!tampil}
             className={cn(
-                "material fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none md:hidden",
+                "material fixed inset-x-0 bottom-0 z-[45] flex items-center gap-3 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none md:hidden",
                 tampil ? "translate-y-0" : "translate-y-full",
             )}
         >

@@ -1,5 +1,5 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { LayoutDashboard, LogOut, Package } from "lucide-react";
+import { History, LayoutDashboard, LogOut, Package, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { inisial } from "@/lib/format";
 
@@ -7,10 +7,15 @@ export const menus = {
     admin: [
         { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
         { label: "Inventaris", href: "/admin/assets", icon: Package },
+        { label: "Riwayat", href: "/admin/riwayat", icon: History },
+        { label: "Pengguna", href: "/admin/users", icon: Users },
     ],
-    staf: [{ label: "Inventaris", href: "/staf/assets", icon: Package }],
+    staf: [
+        { label: "Dashboard", href: "/staf/dashboard", icon: LayoutDashboard },
+        { label: "Inventaris", href: "/staf/assets", icon: Package },
+        { label: "Riwayat", href: "/staf/riwayat", icon: History },
+    ],
 };
-
 export default function Sidebar({ role }) {
     const { url, props } = usePage();
     const user = props.auth.user;
@@ -20,7 +25,7 @@ export default function Sidebar({ role }) {
             <div className="mb-3 flex items-center gap-2.5 px-2 pt-2">
                 <img src="/images/logo-aej.png" alt="" className="h-8 w-auto" />
                 <span className="text-[17px] font-semibold tracking-[-0.01em]">
-                    Inventaris GA
+                    Aset AEJ
                 </span>
             </div>
 

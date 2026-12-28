@@ -10,7 +10,7 @@ export default function Navbar() {
     return (
         <header className="material sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 lg:hidden">
             <span className="text-[17px] font-semibold tracking-[-0.01em]">
-                Inventaris GA
+                Aset AEJ
             </span>
 
             <div className="ml-auto flex items-center gap-3">

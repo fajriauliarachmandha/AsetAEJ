@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { router } from "@inertiajs/react";
 import { Download, Upload } from "lucide-react";
 import ExportDialog from "@/components/ExportDialog";
 import AppLayout from "@/Layouts/AppLayout";
@@ -10,9 +11,18 @@ import AssetTable from "@/components/AssetTable";
 import ImportDialog from "@/components/ImportDialog";
 import usePagination from "@/lib/usePagination";
 import Pagination from "@/components/Pagination";
+import DeleteDialog from "@/components/DeleteDialog";
+import { toast } from "@/lib/toast";
 
 export default function Index({ assets: dataAwal, rooms }) {
     const [assets, setAssets] = useState(dataAwal);
+    // Setelah import, server mengirim daftar baru. Daftar di layar ikut diperbarui.
+    useEffect(() => {
+        setAssets(dataAwal);
+    }, [dataAwal]);
+
+    const [mengimpor, setMengimpor] = useState(false);
+    const [galatImport, setGalatImport] = useState("");
 
     const [search, setSearch] = useState("");
     const [perHalaman, setPerHalaman] = useState(10);
@@ -22,7 +32,9 @@ export default function Index({ assets: dataAwal, rooms }) {
 
     const [importOpen, setImportOpen] = useState(false);
     const [exportOpen, setExportOpen] = useState(false);
-    const [pesan, setPesan] = useState("");
+    const [hapusOpen, setHapusOpen] = useState(false);
+    const [hapusAsset, setHapusAsset] = useState(null);
+    const [menghapus, setMenghapus] = useState(false);
 
     const filtered = assets.filter((asset) => {
         const keyword = search.toLowerCase();
@@ -47,17 +59,52 @@ export default function Index({ assets: dataAwal, rooms }) {
         ]);
 
     function handleImport(barangBaru) {
-        setAssets([...barangBaru, ...assets]);
-        setTab("Belum Dilengkapi");
-        setPesan(
-            `${barangBaru.length} barang baru berhasil diimpor dan menunggu dilengkapi staf.`,
+        router.post(
+            "/admin/assets/import",
+            { barang: barangBaru },
+            {
+                preserveScroll: true,
+                onStart: () => {
+                    setMengimpor(true);
+                    setGalatImport("");
+                },
+                onFinish: () => setMengimpor(false),
+                onError: (galat) => setGalatImport(Object.values(galat)[0]),
+                onSuccess: () => {
+                    setTab("Belum Dilengkapi");
+                    setImportOpen(false);
+                },
+            },
         );
-        setImportOpen(false);
     }
 
     function handleExported(jumlah) {
-        setPesan(`Laporan berisi ${jumlah} barang berhasil diunduh.`);
+        toast.success(
+            "Berhasil",
+            `Laporan berisi ${jumlah} barang berhasil diunduh.`,
+        );
         setExportOpen(false);
+    }
+
+    function openDelete(asset) {
+        setHapusAsset(asset);
+        setHapusOpen(true);
+    }
+
+    function handleDelete() {
+        const asset = hapusAsset;
+
+        router.delete(`/admin/assets/${asset.kode_aset}`, {
+            preserveScroll: true,
+            onStart: () => setMenghapus(true),
+            onFinish: () => setMenghapus(false),
+            onSuccess: () => {
+                setAssets((daftar) =>
+                    daftar.filter((a) => a.kode_aset !== asset.kode_aset),
+                );
+                setHapusOpen(false);
+            },
+        });
     }
 
     return (
@@ -72,20 +119,23 @@ export default function Index({ assets: dataAwal, rooms }) {
                         onClick={() => setExportOpen(true)}
                     >
                         <Download className="h-4 w-4" />
-                        Ekspor Laporan
+                        <span>
+                            Ekspor
+                            <span className="hidden sm:inline"> Laporan</span>
+                        </span>
                     </Button>
                     <Button onClick={() => setImportOpen(true)}>
                         <Upload className="h-4 w-4" />
-                        Import dari Finance
+                        <span>
+                            Import
+                            <span className="hidden sm:inline">
+                                {" "}
+                                dari Finance
+                            </span>
+                        </span>
                     </Button>
                 </div>
             </PageHeader>
-
-            {pesan && (
-                <div className="mb-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800">
-                    {pesan}
-                </div>
-            )}
 
             <div className="mb-4 space-y-3">
                 <StatusTabs assets={assets} tab={tab} setTab={setTab} />
@@ -100,7 +150,11 @@ export default function Index({ assets: dataAwal, rooms }) {
                 />
             </div>
 
-            <AssetTable assets={dataHalaman} basePath="/admin/assets" />
+            <AssetTable
+                assets={dataHalaman}
+                basePath="/admin/assets"
+                onDelete={openDelete}
+            />
 
             <Pagination
                 halaman={halaman}
@@ -117,13 +171,24 @@ export default function Index({ assets: dataAwal, rooms }) {
                 onOpenChange={setImportOpen}
                 existingCodes={assets.map((a) => a.kode_aset)}
                 onImport={handleImport}
+                processing={mengimpor}
+                serverError={galatImport}
             />
+
             <ExportDialog
                 open={exportOpen}
                 onOpenChange={setExportOpen}
                 assets={assets}
                 rooms={rooms}
                 onExported={handleExported}
+            />
+
+            <DeleteDialog
+                open={hapusOpen}
+                onOpenChange={setHapusOpen}
+                asset={hapusAsset}
+                onConfirm={handleDelete}
+                processing={menghapus}
             />
         </AppLayout>
     );

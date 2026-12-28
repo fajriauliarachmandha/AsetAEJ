@@ -10,6 +10,9 @@ const NAMA_KOLOM = [
     "Kategori",
     "Lokasi Awal",
     "Lokasi Aktual",
+    "Nama Pemegang",
+    "PT Pemegang",
+    "PIC",
     "Tanggal Perolehan",
     "Masa Manfaat",
     "Kondisi",
@@ -19,9 +22,9 @@ const NAMA_KOLOM = [
     "Catatan",
 ];
 
-const LEBAR_KOLOM = [5, 16, 42, 20, 28, 28, 20, 14, 16, 16, 18, 14, 40].map(
-    (width) => ({ width }),
-);
+const LEBAR_KOLOM = [
+    5, 16, 42, 20, 28, 28, 24, 28, 20, 20, 14, 16, 16, 18, 14, 40,
+].map((width) => ({ width }));
 
 function judul(teks) {
     return { value: teks, fontWeight: "bold", backgroundColor: "#e5e7eb" };
@@ -36,6 +39,9 @@ function barisBarang(asset, nomor) {
         asset.kategori,
         asset.lokasi_awal || "-",
         asset.ruangan || "-",
+        asset.pemegang || "-",
+        asset.pt_pemegang || "-",
+        asset.pic || "-",
         asset.tanggal_perolehan ? formatDate(asset.tanggal_perolehan) : "-",
         asset.masa_manfaat || "-",
         asset.kondisi,

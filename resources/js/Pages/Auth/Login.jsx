@@ -107,41 +107,6 @@ export default function Login() {
                         {processing ? "Memproses..." : "Masuk"}
                     </Button>
                 </form>
-
-                {/* SEMENTARA: hapus kotak ini kalau login sudah memakai database */}
-                <div className="mt-6 rounded-xl bg-black/5 p-4 text-[13px] text-muted-foreground">
-                    <p className="mb-2 font-medium text-foreground">
-                        Akun contoh (sementara)
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                                setData({
-                                    email: "admin@aej.test",
-                                    password: "password",
-                                })
-                            }
-                        >
-                            Isi akun SPV
-                        </Button>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                                setData({
-                                    email: "staf@aej.test",
-                                    password: "password",
-                                })
-                            }
-                        >
-                            Isi akun Staf
-                        </Button>
-                    </div>
-                </div>
             </div>
         </div>
     );

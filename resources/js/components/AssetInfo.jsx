@@ -23,6 +23,16 @@ export default function AssetInfo({ asset }) {
         ["Catatan", asset.catatan || "-"],
     ];
 
+    if (["INVENTARIS KANTOR", "KENDARAAN"].includes(asset.kategori)) {
+        rows.push(["Pemegang", asset.pemegang || "-"]);
+    }
+    if (asset.kategori === "MESIN") {
+        rows.push(
+            ["PT Pemegang", asset.pt_pemegang || "-"],
+            ["PIC", asset.pic || "-"],
+        );
+    }
+
     return (
         <Card>
             <CardHeader>

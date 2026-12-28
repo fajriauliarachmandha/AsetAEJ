@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\DummyData;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class AuthController extends Controller
@@ -11,18 +11,16 @@ class AuthController extends Controller
     // Alamat "/": arahkan sesuai status login
     public function home(Request $request)
     {
-        $user = $request->session()->get('user');
+        $user = $request->user();
 
-        return redirect($user ? DummyData::homeFor($user['role']) : '/login');
+        return redirect($user ? $user->homePath() : '/login');
     }
 
     public function create(Request $request)
     {
         // sudah login? langsung ke halamannya
-        $user = $request->session()->get('user');
-
-        if ($user) {
-            return redirect(DummyData::homeFor($user['role']));
+        if ($request->user()) {
+            return redirect($request->user()->homePath());
         }
 
         return Inertia::render('Auth/Login');
@@ -42,21 +40,24 @@ class AuthController extends Controller
             ]
         );
 
-        $user = DummyData::attempt($data['email'], $data['password']);
+        // Auth::attempt mencari user dengan email ini, lalu mencocokkan kata sandinya
+        $berhasil = Auth::attempt([
+            'email' => strtolower(trim($data['email'])),
+            'password' => $data['password'],
+        ]);
 
-        if (! $user) {
+        if (! $berhasil) {
             return back()->withErrors(['email' => 'Email atau kata sandi salah.']);
         }
 
         $request->session()->regenerate();
-        $request->session()->put('user', $user);
 
-        return redirect(DummyData::homeFor($user['role']));
+        return redirect(Auth::user()->homePath());
     }
 
     public function destroy(Request $request)
     {
-        $request->session()->forget('user');
+        Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
