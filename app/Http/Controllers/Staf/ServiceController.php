@@ -36,8 +36,8 @@ class ServiceController extends Controller
             [
                 'tanggal.required' => 'Tanggal servis wajib diisi.',
                 'tanggal.date' => 'Format tanggal tidak valid.',
-                'keluhan.required' => 'Keluhan atau tindakan wajib diisi.',
-                'teknisi.required' => 'Teknisi atau vendor wajib diisi.',
+                'keluhan.required' => 'Kegiatan wajib diisi.',
+                'teknisi.required' => 'Petugas wajib diisi.',
             ]
         );
     }

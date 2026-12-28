@@ -7,13 +7,11 @@ export const menus = {
     admin: [
         { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
         { label: "Inventaris", href: "/admin/assets", icon: Package },
-        { label: "Riwayat", href: "/admin/riwayat", icon: History },
         { label: "Pengguna", href: "/admin/users", icon: Users },
     ],
     staf: [
         { label: "Dashboard", href: "/staf/dashboard", icon: LayoutDashboard },
         { label: "Inventaris", href: "/staf/assets", icon: Package },
-        { label: "Riwayat", href: "/staf/riwayat", icon: History },
     ],
 };
 export default function Sidebar({ role }) {

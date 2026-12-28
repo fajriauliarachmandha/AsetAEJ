@@ -45,7 +45,7 @@ export default function ServiceForm({ assetId }) {
                     </div>
                     <div className="space-y-1">
                         <label className="text-sm font-medium">
-                            Keluhan / Tindakan
+                            Kegiatan
                             <span className="text-[#d70015]"> *</span>
                         </label>
                         <Input
@@ -58,13 +58,13 @@ export default function ServiceForm({ assetId }) {
                     </div>
                     <div className="space-y-1">
                         <label className="text-sm font-medium">
-                            Teknisi / Vendor
+                            Petugas
                             <span className="text-[#d70015]"> *</span>
                         </label>
                         <Input
                             value={data.teknisi}
                             onChange={(e) => setData("teknisi", e.target.value)}
-                            placeholder="Contoh: Vendor Epson"
+                            placeholder="Contoh: Nama Petugas"
                             required
                         />
                         <Galat pesan={errors.teknisi} />

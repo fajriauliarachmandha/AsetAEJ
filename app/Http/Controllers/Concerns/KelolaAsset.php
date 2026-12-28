@@ -88,7 +88,7 @@ trait KelolaAsset
                 'kondisi' => ['required', Rule::in(['Baik', 'Rusak ringan', 'Tidak berfungsi', 'Belum diperiksa'])],
                 'status_label' => ['required', Rule::in(['Ada', 'Belum ada', 'Belum diperiksa'])],
                 'catatan' => ['nullable', 'string', 'max:1000'],
-                'foto' => ['nullable', 'string'],
+                'foto' => ['nullable', 'string', 'max:4500000'],
             ],
             [
                 'nama_barang.required' => 'Nama barang wajib diisi.',
