@@ -1,58 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aset AEJ: Sistem Manajemen Inventaris Barang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi inventaris barang untuk bagian General Affair.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Daftar, tambah, dan edit barang beserta foto
+- Import barang baru dari Excel Finance
+- Pemegang barang dan kendaraan, PT dan PIC mesin, beserta riwayatnya
+- Riwayat servis
+- Stiker QR (PDF, 12 label per lembar) dan halaman scan tanpa login
+- Ekspor laporan PDF dan Excel
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel, React, Inertia, Tailwind CSS, dan shadcn/ui. Versi PHP dan paket mengikuti `composer.json` dan `package.json`.
 
-## Learning Laravel
+## Peran
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Peran       | Tugas utama                                                                |
+| ----------- | -------------------------------------------------------------------------- |
+| Admin (SPV) | Melihat data, menghapus barang dan servis, ekspor laporan, kelola pengguna |
+| Staf        | Tambah dan edit barang, catat servis, cetak stiker                         |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Keduanya bisa import dari Finance dan melihat riwayat. Rencana SSO ada di `CATATAN-SSO.md`.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Menjalankan di komputer sendiri
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Atur database di `.env`, lalu:
 
-## Contributing
+```bash
+php artisan migrate
+php artisan storage:link
+composer run dev
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Buka `http://127.0.0.1:8000`.
 
-## Code of Conduct
+## Publish ke server
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Server yang dibutuhkan: PHP, Composer, dan database. Node.js hanya perlu di tempat menjalankan build. Domain harus mengarah ke folder **`public`**, bukan folder utama proyek.
 
-## Security Vulnerabilities
+### 1. Build tampilan
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+npm ci
+npm run build
+```
 
-## License
+Kalau server tidak punya Node.js, build di komputer sendiri lalu unggah folder `public/build`. Pastikan file `public/hot` tidak ikut terunggah.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 2. Atur `.env` di server
+
+```ini
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://alamat-aplikasi
+DB_CONNECTION=...
+DB_HOST=...
+DB_DATABASE=...
+DB_USERNAME=...
+DB_PASSWORD=...
+```
+
+Jangan unggah `.env` dari komputer sendiri, dan jangan masukkan `.env` ke Git.
+
+### 3. Pasang
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan key:generate
+php artisan migrate --force
+php artisan storage:link
+php artisan optimize
+```
+
+- `key:generate` hanya dijalankan **sekali**, saat pemasangan pertama.
+- Jangan pernah menjalankan `migrate:fresh` di server, karena semua data akan terhapus.
+- Folder `storage` dan `bootstrap/cache` harus bisa ditulis oleh server.
+
+### 4. Pindahkan data
+
+- Salin isi database (export lalu import).
+- Salin folder `storage/app/public/aset` (foto barang).
+
+### 5. Akun admin (hanya kalau database masih kosong)
+
+```bash
+php artisan tinker
+```
+
+```php
+App\Models\User::create([
+    'name' => 'Nama Admin',
+    'email' => 'admin@contoh.com',
+    'password' => 'ganti-dengan-sandi-kuat',
+    'role' => 'admin',
+    'jabatan' => 'SPV General Affair',
+]);
+```
+
+## Memperbarui aplikasi
+
+Backup database dulu, unggah kode terbaru, lalu:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan migrate --force
+php artisan optimize
+```
+
+## Sebelum dipakai
+
+- [ ] Ganti semua sandi bawaan atau akun contoh
+- [ ] Hapus perintah `ImporAsetAwal` dan `database/data/aset-awal.json` setelah data dipindahkan
+- [ ] Cetak stiker **dari alamat server**, karena isi QR mengikuti alamat yang sedang dibuka
+- [ ] Scan satu stiker dari HP
+- [ ] Jadwalkan backup database dan folder foto
