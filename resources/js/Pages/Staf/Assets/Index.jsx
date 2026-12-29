@@ -12,7 +12,7 @@ import Pagination from "@/components/Pagination";
 import SelectionBar from "@/components/SelectionBar";
 import { Plus, Printer, Upload } from "lucide-react";
 import ImportDialog from "@/components/ImportDialog";
-import { router } from "@inertiajs/react";
+import Pengingat from "@/components/Pengingat";
 
 export default function Index({ assets: dataAwal, rooms, categories }) {
     const [assets, setAssets] = useState(dataAwal);
@@ -177,6 +177,7 @@ export default function Index({ assets: dataAwal, rooms, categories }) {
                     </Button>
                 </div>
             </PageHeader>
+            <Pengingat assets={assets} basePath="/staf/assets" />
 
             {belumLengkap > 0 && (
                 <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">

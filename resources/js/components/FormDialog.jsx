@@ -63,6 +63,10 @@ function AssetForm({
         pemegang: asset?.pemegang ?? "",
         pt_pemegang: asset?.pt_pemegang ?? "",
         pic: asset?.pic ?? "",
+        interval_servis: asset?.interval_servis ?? "",
+        no_polisi: asset?.no_polisi ?? "",
+        jatuh_tempo_pajak: asset?.jatuh_tempo_pajak ?? "",
+        masa_stnk: asset?.masa_stnk ?? "",
     });
 
     function setField(name, value) {
@@ -104,6 +108,31 @@ function AssetForm({
                     />
                     <Galat pesan={errors.tanggal_perolehan} />
                 </div>
+                {form.kategori === "KENDARAAN" && (
+                    <div className={`space-y-3 ${MUNCUL}`}>
+                        {[
+                            ["no_polisi", "Nomor Polisi", "text"],
+                            [
+                                "jatuh_tempo_pajak",
+                                "Jatuh Tempo Pajak Tahunan",
+                                "date",
+                            ],
+                            ["masa_stnk", "STNK Berlaku Sampai", "date"],
+                        ].map(([nama, label, tipe]) => (
+                            <div key={nama} className="space-y-1">
+                                <Label>{label}</Label>
+                                <Input
+                                    type={tipe}
+                                    value={form[nama]}
+                                    onChange={(e) =>
+                                        setField(nama, e.target.value)
+                                    }
+                                />
+                                <Galat pesan={errors[nama]} />
+                            </div>
+                        ))}
+                    </div>
+                )}
                 <div className="space-y-1">
                     <Label wajib>Kondisi Aktual</Label>
                     <SelectField
@@ -172,6 +201,21 @@ function AssetForm({
                     ))}
                 </datalist>
                 <Galat pesan={errors.ruangan} />
+            </div>
+
+            <div className="space-y-1">
+                <Label>Servis tiap (bulan)</Label>
+                <Input
+                    type="number"
+                    min="1"
+                    max="60"
+                    value={form.interval_servis}
+                    onChange={(e) =>
+                        setField("interval_servis", e.target.value)
+                    }
+                    placeholder="Kosongkan jika tidak perlu servis rutin"
+                />
+                <Galat pesan={errors.interval_servis} />
             </div>
 
             <div className="space-y-1">

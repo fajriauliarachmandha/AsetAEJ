@@ -14,7 +14,8 @@ class Asset extends Model
     protected $fillable = [
         'kode_aset', 'nama_barang', 'kategori', 'tanggal_perolehan',
         'lokasi_awal', 'ruangan', 'kondisi', 'status_label',
-        'masa_manfaat', 'catatan', 'foto', 'pemegang', 'pt_pemegang', 'pic',
+        'masa_manfaat', 'catatan', 'foto', 'pemegang', 'pt_pemegang',
+        'pic', 'interval_servis', 'no_polisi', 'jatuh_tempo_pajak', 'masa_stnk',
     ];
 
     // Kategori => huruf di kode aset, contoh AEJ/V0001
@@ -28,6 +29,8 @@ class Asset extends Model
 
     protected $casts = [
         'tanggal_perolehan' => 'date:Y-m-d',
+        'jatuh_tempo_pajak' => 'date:Y-m-d',
+        'masa_stnk' => 'date:Y-m-d',
     ];
 
     // Dua field ini ikut dikirim ke React, namanya sama seperti di DummyData

@@ -13,6 +13,7 @@ import usePagination from "@/lib/usePagination";
 import Pagination from "@/components/Pagination";
 import DeleteDialog from "@/components/DeleteDialog";
 import { toast } from "@/lib/toast";
+import Pengingat from "@/components/Pengingat";
 
 export default function Index({ assets: dataAwal, rooms }) {
     const [assets, setAssets] = useState(dataAwal);
@@ -136,6 +137,7 @@ export default function Index({ assets: dataAwal, rooms }) {
                     </Button>
                 </div>
             </PageHeader>
+            <Pengingat assets={assets} basePath="/admin/assets" />
 
             <div className="mb-4 space-y-3">
                 <StatusTabs assets={assets} tab={tab} setTab={setTab} />

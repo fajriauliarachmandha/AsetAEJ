@@ -12,7 +12,10 @@ class AssetImportController extends Controller
     public function store(Request $request)
     {
         $request->validate(
-            ['barang' => ['required', 'array', 'min:1', 'max:1000']],
+            [
+                'barang' => ['required', 'array', 'min:1', 'max:1000'],
+                'barang.*' => ['array'],
+            ],
             [
                 'barang.required' => 'Tidak ada barang untuk diimpor.',
                 'barang.max' => 'Satu kali impor maksimal 1000 barang.',

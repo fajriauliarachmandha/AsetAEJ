@@ -89,6 +89,10 @@ trait KelolaAsset
                 'status_label' => ['required', Rule::in(['Ada', 'Belum ada', 'Belum diperiksa'])],
                 'catatan' => ['nullable', 'string', 'max:1000'],
                 'foto' => ['nullable', 'string', 'max:4500000'],
+                'interval_servis' => ['nullable', 'integer', 'min:1', 'max:60'],
+                'no_polisi' => ['nullable', 'string', 'max:15'],
+                'jatuh_tempo_pajak' => ['nullable', 'date'],
+                'masa_stnk' => ['nullable', 'date'],
             ],
             [
                 'nama_barang.required' => 'Nama barang wajib diisi.',
